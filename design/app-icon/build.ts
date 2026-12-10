@@ -7,7 +7,6 @@
 // solid or gradient fill, so it is listed in the candidate's README instead.
 
 import {
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -731,9 +730,22 @@ replaceDir(join(root, "previews"), (out) => {
 });
 
 // Linux has no Liquid Glass and electron-builder ignores .icon files there, so
-// each Icon Composer document gets a flat 1024px PNG beside it.
+// each Icon Composer document gets a folder of flat PNGs beside it. Icon themes
+// only look up the sizes hicolor indexes, which stop at 512px.
+const LINUX_ICON_SIZES = [16, 32, 48, 64, 128, 256, 512, 1024];
 for (const slug of ICON_DOCUMENTS)
-  copyFileSync(join(root, "previews", `${slug}.png`), join(iconsDir, `hukube-${slug}.png`));
+  replaceDir(join(iconsDir, `hukube-${slug}-linux`), (out) => {
+    for (const px of LINUX_ICON_SIZES)
+      run("rsvg-convert", [
+        "-w",
+        `${px}`,
+        "-h",
+        `${px}`,
+        "-o",
+        join(out, `${px}x${px}.png`),
+        join(root, "previews", `${slug}.svg`),
+      ]);
+  });
 
 // ---------------------------------------------------------------------------
 // Comparison page

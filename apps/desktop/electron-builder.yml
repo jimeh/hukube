@@ -21,5 +21,6 @@ mac:
 linux:
   category: Development
   target: [AppImage, dir]
-  # electron-builder ignores .icon files on Linux.
-  icon: ../../design/app-icon/icons/hukube-stack.png
+  # electron-builder ignores .icon files on Linux, so this is a folder of PNGs
+  # named by size, as icon themes need them.
+  icon: ../../design/app-icon/icons/hukube-stack-linux

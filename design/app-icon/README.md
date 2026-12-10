@@ -7,8 +7,9 @@ Stack is the chosen icon, in `icons/hukube-stack.icon`. Kube is kept as an
 alternative in `icons/hukube-kube.icon`.
 
 The desktop app ships Stack. `apps/desktop/electron-builder.yml` uses
-`icons/hukube-stack.icon` for macOS and `icons/hukube-stack.png` for Linux, so
-edits to either change the packaged app. Packaging for macOS compiles the
+`icons/hukube-stack.icon` for macOS and `icons/hukube-stack-linux/` for Linux.
+Changes saved in Icon Composer reach the macOS app directly. The Linux icons
+change only when `build.ts` regenerates them from the candidate. Packaging for macOS compiles the
 `.icon` with `actool`, which needs Xcode 26 or later. The web app has no icon
 yet.
 
@@ -23,10 +24,10 @@ yet.
   Icon Composer therefore survive a rebuild. Delete a document to regenerate
   it entirely. oxfmt ignores `.icon` bundles, because Icon Composer writes its
   own JSON style.
-- `icons/hukube-<name>.png`: a flat 1024px render of each document's
-  candidate, for Linux, which has no Liquid Glass. It is drawn from
-  `build.ts`, not from Icon Composer, so settings changed only in Icon
-  Composer do not reach it.
+- `icons/hukube-<name>-linux/`: flat PNG renders of each document's
+  candidate from 16px to 1024px, named `<size>x<size>.png`, for Linux, which
+  has no Liquid Glass. `build.ts` draws them from the candidate, so settings
+  changed only in Icon Composer do not reach them.
 - `concepts/`: image-generation studies from Codex, used as inspiration only.
 - `previews/`: each candidate composed under a rough mask, as SVG and 1024px
   PNG.
