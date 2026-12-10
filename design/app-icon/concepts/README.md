@@ -1,0 +1,39 @@
+# Hukube app icon concepts
+
+Ten 1024 × 1024 studies, stored here as 512px JPEGs, for a macOS Liquid Glass icon, generated with the built-in image generation tool.
+
+- [01-split-panes.jpg](01-split-panes.jpg). Three panes echo Hukube’s split Workspace. Cyan, periwinkle, and violet sit on a midnight-indigo tile, with a pale hexagonal Resource in the lower pane.
+- [02-hex-lens.jpg](02-hex-lens.jpg). A mint magnifier frames a turquoise Resource on a deep teal tile, making inspection the central idea.
+- [03-resource-stack.jpg](03-resource-stack.jpg). Three offset cards suggest Resources stacked in depth. Their fills step from dark purple to violet to lavender against a plum tile.
+- [04-navigation-needle.jpg](04-navigation-needle.jpg). A two-tone coral and peach needle points across a translucent dial, representing fast navigation. The warm charcoal tile keeps the emphasis on the needle.
+- [05-relationships.jpg](05-relationships.jpg). Two pale-blue nodes and a lime node connect across a graphite tile. The branching shape represents Relationships between Resources.
+- [06-hex-window.jpg](06-hex-window.jpg). A vertical gutter divides a single hexagon into two Workspace panes. Ice blue and cobalt stand out against midnight slate.
+- [07-container-pulse.jpg](07-container-pulse.jpg). A cream pulse crosses a three-tone rose and burgundy container, suggesting live monitoring. The tile is deep wine.
+- [08-pane-mark.jpg](08-pane-mark.jpg). Two chamfered ribbons form an abstract pane mark around an open center. Lavender and cyan contrast with a dark violet tile.
+- [09-isometric-container.jpg](09-isometric-container.jpg). Three unbroken blue faces form one isometric container. Powder blue, cornflower, and lapis give it depth on a deep marine-blue tile.
+- [10-cluster-focus.jpg](10-cluster-focus.jpg). Two ice-blue focus corners frame a tangerine Resource on a dark navy tile. The separated shapes suggest selecting a Resource for inspection.
+
+<details>
+<summary>Image generation prompts</summary>
+
+**01 Split panes**
+
+> Use case: logo-brand. Asset: a single square 1024x1024 concept image for Hukube, a macOS Kubernetes workspace app. Center one front-facing rounded-square macOS app icon tile on a plain pale cool gray backdrop, tile about 82% of image. Deep midnight blue-indigo tile. Foreground: a bold geometric asymmetric split-pane glyph, built from a tall luminous ice-blue rounded rectangle on the left and two chunky rounded rectangles stacked on the right; the upper right pane is periwinkle, the lower right pane is saturated blue-violet and contains one small but bold pale solid hexagonal cell. No other tabs or UI detail. Broad even gutters. Calm, confident, high contrast, recognizable when shrunk to 16 pixels. Near-flat color planes with just a restrained Liquid Glass specular edge and shallow layer depth. Three foreground shapes/groups suitable for rebuilding in SVG. No lettering, numbers, symbols, text, watermarks, alternate variants, ship wheel, spokes, or Kubernetes logo.
+
+**Shared prompt for 02–10**
+
+> Use case: logo-brand. A single square 1024x1024 raster exploration for a macOS Liquid Glass app icon for Hukube, a Kubernetes Workspace and inspection tool. One front-facing centered rounded-square app icon tile covering about 82% of the frame, on plain pale cool gray background. Elegant, simple, bold, instantly legible at 16 px with generous negative space. Flat or near-flat geometric fills with only faint edge highlights and shallow glass depth. The mark can be redrawn as one to three flat SVG layers. No characters, typography, watermarks, mockup angles, ship wheel, or any Kubernetes mark. Subject and palette:
+
+Each of the following briefs completes the shared prompt.
+
+- `02-hex-lens`. A thick frosted mint magnifier ring and short broad handle pointing lower right, as one clean silhouette. A single solid deep aqua hexagonal cell is centered inside the glass lens and legible through it. Pine-teal rounded-square tile. Two foreground shapes total. Strong graphic contrast, no extra cells, no illustrations.
+- `03-resource-stack`. Three thick, chunky rounded-square cards of equal size, parallel to the image plane, evenly staggered on a bottom-left to top-right diagonal. The front card is smooth and unmarked. Distinct purple levels: eggplant-plum tile, dark purple back card, vivid violet middle card, pale lavender front card. Show enough offset for each silhouette to read even at thumbnail size, with restrained transparency only where cards overlap. Three foreground elements.
+- `04-navigation-needle`. One striking diagonal compass needle made of two broad geometric facets joined at center. The needle points northeast. A longer warm coral-orange triangular tip and a shorter peach reverse tip form one crisply outlined elongated diamond. A single quiet translucent round disc behind it fills roughly two-thirds of the tile. Dark warm umber-charcoal tile. No markings, hub, tick marks, outer ring, or halo.
+- `05-relationships`. Three large circular nodes linked with two very thick straight white-blue bridges forming one asymmetric branching angle. Put two cool pale blue nodes toward the left and upper right and one bright acid-lime node toward the lower right, with the central joint at the left node. All three circles are large enough to remain distinct in silhouette. Cool dark neutral graphite rounded-square tile. Design as a one-piece graphic with the accent node overlaid. No additional branches, spokes, enclosing ring, or radial symmetry.
+- `06-hex-window`. One oversized flat-topped hexagonal window made of two solid geometric panes, left pane about two thirds width and right pane one third, separated by a wide straight vertical knockout gutter across the full hexagon. Preserve the outer hex silhouette visible in the two aligned pieces. Use ice-blue on left, crisp cobalt on right, midnight slate tile. Pure bold fills, no ring, outline, radial division or additional markings.
+- `07-container-pulse`. A single chunky isometric Kubernetes container cube on a deep wine rounded-square tile. Build the cube from broad muted salmon, brick rose, and burgundy planar faces, no outline. Layer one bold cream colored zigzag pulse with a single tall spike across the front of the cube, the horizontal waveform extending a little on each side of the cube. Keep the zigzag thick and immediately readable. No tiny details, grids or markings.
+- `08-pane-mark`. An abstract, off-axis interlocking pane mark on a dark near-black ultramarine violet tile. Exactly two broad square-ended bent ribbon shapes, each composed of two rectangular pane-like faces, each with one chamfered outer corner. One lavender, the other soft cyan. The two join visually around a large offset diamond-shaped negative-space center. Deliberately asymmetric, recognizably a geometric emblem, no resemblance to letters or typography. Keep the construction bold, spacious, architectural and flat.
+- `09-isometric-container`. A single closed isometric cube, an abstract container, centered. Exactly three broad unbroken flat diamond/rhombus faces meeting without outlines: powder blue on top, saturated cornflower blue left, dark lapis right. Uniform deep marine-blue tile with enough contrast on the lapis face to define every edge. Slightly rounded outer corners. no inner symbols, lines, details, grids, other objects, or framing device.
+- `10-cluster-focus`. A distinctive focus aperture made from just two opposed square corner brackets, one at top left and one at bottom right, framing a generously sized centered solid hexagonal cell. Use very thick squared arms with subtly rounded ends so the brackets survive thumbnail size. Pale cool blue brackets, vivid tangerine hexagon, dark ink-blue rounded tile. The opening is large, the shapes sit on clear separate planes and do not touch. No circles, other corner brackets, dots or lines.
+
+</details>

@@ -14,6 +14,13 @@ extraResources:
 mac:
   category: public.app-category.developer-tools
   target: [dmg, zip]
+  # An Icon Composer document. electron-builder compiles it with actool, which
+  # needs Xcode 26 or later, into Assets.car plus an .icns fallback that older
+  # macOS releases and the DMG use.
+  icon: ../../design/app-icon/icons/hukube-stack.icon
 linux:
   category: Development
   target: [AppImage, dir]
+  # electron-builder ignores .icon files on Linux, so this is a folder of PNGs
+  # named by size, as icon themes need them.
+  icon: ../../design/app-icon/icons/hukube-stack-linux
