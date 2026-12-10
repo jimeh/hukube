@@ -4,8 +4,13 @@ Candidate designs for hukube's macOS app icon, prepared as input to Apple's
 Icon Composer, which turns layered artwork into a Liquid Glass icon.
 
 Stack is the chosen icon, in `icons/hukube-stack.icon`. Kube is kept as an
-alternative in `icons/hukube-kube.icon`. Neither is wired into the desktop or
-web app yet.
+alternative in `icons/hukube-kube.icon`.
+
+The desktop app ships Stack. `apps/desktop/electron-builder.yml` uses
+`icons/hukube-stack.icon` for macOS and `icons/hukube-stack.png` for Linux, so
+edits to either change the packaged app. Packaging for macOS compiles the
+`.icon` with `actool`, which needs Xcode 26 or later. The web app has no icon
+yet.
 
 - `candidates/<n>-<name>/`: one candidate. Each subfolder is an Icon Composer
   group and each SVG in it is a layer, numbered back to front. The candidate's
@@ -18,6 +23,10 @@ web app yet.
   Icon Composer therefore survive a rebuild. Delete a document to regenerate
   it entirely. oxfmt ignores `.icon` bundles, because Icon Composer writes its
   own JSON style.
+- `icons/hukube-<name>.png`: a flat 1024px render of each document's
+  candidate, for Linux, which has no Liquid Glass. It is drawn from
+  `build.ts`, not from Icon Composer, so settings changed only in Icon
+  Composer do not reach it.
 - `concepts/`: image-generation studies from Codex, used as inspiration only.
 - `previews/`: each candidate composed under a rough mask, as SVG and 1024px
   PNG.

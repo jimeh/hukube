@@ -7,6 +7,7 @@
 // solid or gradient fill, so it is listed in the candidate's README instead.
 
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -728,6 +729,11 @@ replaceDir(join(root, "previews"), (out) => {
     run("rsvg-convert", ["-w", "1024", "-h", "1024", "-o", join(out, `${c.slug}.png`), file]);
   }
 });
+
+// Linux has no Liquid Glass and electron-builder ignores .icon files there, so
+// each Icon Composer document gets a flat 1024px PNG beside it.
+for (const slug of ICON_DOCUMENTS)
+  copyFileSync(join(root, "previews", `${slug}.png`), join(iconsDir, `hukube-${slug}.png`));
 
 // ---------------------------------------------------------------------------
 // Comparison page
