@@ -6,11 +6,45 @@
 // unmasked canvas. The background is not a layer: Icon Composer sets it as a
 // solid or gradient fill, so it is listed in the candidate's README instead.
 
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const root = import.meta.dir;
+const root = import.meta.dirname;
+const oxfmt = join(root, "../../node_modules/.bin/oxfmt");
+
+/** Runs a tool and throws with its error or output when it fails. */
+function run(cmd: string, args: string[]): void {
+  const r = spawnSync(cmd, args, { encoding: "utf8" });
+  if (r.status !== 0)
+    throw new Error(`${cmd} ${args.join(" ")} failed: ${r.error?.message ?? r.stderr}`);
+}
+
+/**
+ * Builds a generated directory in a sibling staging directory and swaps it in
+ * only once it is complete, so a failed build leaves the previous output.
+ */
+function replaceDir(target: string, build: (dir: string) => void): void {
+  const staging = join(target, `../.${target.split("/").pop()}.staging`);
+  rmSync(staging, { recursive: true, force: true });
+  mkdirSync(staging, { recursive: true });
+  build(staging);
+  rmSync(target, { recursive: true, force: true });
+  renameSync(staging, target);
+}
+
+// Check every tool before anything is replaced.
+run("rsvg-convert", ["--version"]);
+if (process.env.THUMBS_DIR) run("magick", ["-version"]);
+if (!existsSync(oxfmt)) throw new Error(`${oxfmt} is missing; run mise run setup first`);
 const S = 1024;
 
 type P = [number, number];
@@ -523,29 +557,32 @@ const layerSvg = (l: Layer) =>
   `  <path fill="${l.fill}" fill-rule="evenodd" d="${l.d}"/>\n</svg>\n`;
 
 const candidatesDir = join(root, "candidates");
-rmSync(candidatesDir, { recursive: true, force: true });
-candidates.forEach((c, i) => {
-  const dir = join(candidatesDir, `${i + 1}-${c.slug}`);
-  for (const g of c.groups) {
-    mkdirSync(join(dir, g.name), { recursive: true });
-    for (const l of g.layers) writeFileSync(join(dir, g.name, `${l.name}.svg`), layerSvg(l));
-  }
-  const rows = c.groups.flatMap((g) =>
-    g.layers.map(
-      (l) =>
-        `| \`${g.name}/${l.name}.svg\` | \`${l.fill}\` | \`${l.dark ?? l.fill}\` | ${Math.round((l.opacity ?? 1) * 100)}% | ${Math.round(l.mono * 100)}% |`,
-    ),
-  );
-  writeFileSync(
-    join(dir, "README.md"),
-    `# ${c.title}\n\n${c.idea}\n\n` +
-      `Import this folder's group folders into Icon Composer. Each folder becomes a group and each SVG a layer, ordered back to front by number.\n\n` +
-      `## Icon Composer settings\n\n` +
-      `- Background (Default): linear gradient \`${c.bg[0]}\` (top) to \`${c.bg[1]}\` (bottom).\n` +
-      `- Background (Dark): linear gradient \`${c.darkBg[0]}\` to \`${c.darkBg[1]}\`.\n` +
-      `- Layers are exported fully opaque. Set the opacities below in Icon Composer.\n\n` +
-      `| Layer | Default fill | Dark fill | Opacity | Mono opacity |\n| --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`,
-  );
+replaceDir(candidatesDir, (out) => {
+  candidates.forEach((c, i) => {
+    const dir = join(out, `${i + 1}-${c.slug}`);
+    for (const g of c.groups) {
+      mkdirSync(join(dir, g.name), { recursive: true });
+      for (const l of g.layers) writeFileSync(join(dir, g.name, `${l.name}.svg`), layerSvg(l));
+    }
+    const rows = c.groups.flatMap((g) =>
+      g.layers.map(
+        (l) =>
+          `| \`${g.name}/${l.name}.svg\` | \`${l.fill}\` | \`${l.dark ?? l.fill}\` | ${Math.round((l.opacity ?? 1) * 100)}% | ${Math.round(l.mono * 100)}% |`,
+      ),
+    );
+    writeFileSync(
+      join(dir, "README.md"),
+      `# ${c.title}\n\n${c.idea}\n\n` +
+        `Import this folder's group folders into Icon Composer. Each folder becomes a group and each SVG a layer, ordered back to front by number.\n\n` +
+        `## Icon Composer settings\n\n` +
+        `- Background (Default): linear gradient \`${c.bg[0]}\` (top) to \`${c.bg[1]}\` (bottom).\n` +
+        `- Background (Dark): linear gradient \`${c.darkBg[0]}\` to \`${c.darkBg[1]}\`.\n` +
+        `- Layers are exported fully opaque. Set the opacities below in Icon Composer.\n\n` +
+        `| Layer | Default fill | Dark fill | Opacity | Mono opacity |\n| --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`,
+    );
+  });
+  // Keep the generated READMEs in the repository's format.
+  run(oxfmt, [out]);
 });
 
 // ---------------------------------------------------------------------------
@@ -600,15 +637,29 @@ function iconDocument(c: Candidate): object {
   };
 }
 
-const iconsDir = join(root, "icons");
-for (const c of candidates.filter((cand) => ICON_DOCUMENTS.includes(cand.slug))) {
-  const dir = join(iconsDir, `hukube-${c.slug}.icon`);
-  if (existsSync(dir)) continue;
+const writeAssets = (c: Candidate, dir: string) => {
   mkdirSync(join(dir, "Assets"), { recursive: true });
   for (const g of c.groups)
     for (const l of g.layers)
       writeFileSync(join(dir, "Assets", `${g.name}-${l.name}.svg`), layerSvg(l));
-  writeFileSync(join(dir, "icon.json"), `${JSON.stringify(iconDocument(c), null, 2)}\n`);
+};
+
+// The layer art always follows its candidate. icon.json holds the Icon
+// Composer tuning, so it is written only with a new document.
+const iconsDir = join(root, "icons");
+for (const c of candidates.filter((cand) => ICON_DOCUMENTS.includes(cand.slug))) {
+  const dir = join(iconsDir, `hukube-${c.slug}.icon`);
+  if (existsSync(dir)) {
+    if (!existsSync(join(dir, "icon.json")))
+      throw new Error(`${dir} has no icon.json; delete it to regenerate it`);
+    writeAssets(c, dir);
+    continue;
+  }
+  mkdirSync(iconsDir, { recursive: true });
+  replaceDir(dir, (out) => {
+    writeAssets(c, out);
+    writeFileSync(join(out, "icon.json"), `${JSON.stringify(iconDocument(c), null, 2)}\n`);
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -670,19 +721,13 @@ function composeBody(c: Candidate, app: Appearance, inset: number, id: string): 
 const compose = (c: Candidate, app: Appearance, inset = 0) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${composeBody(c, app, inset, "icon")}</svg>`;
 
-const previewsDir = join(root, "previews");
-rmSync(previewsDir, { recursive: true, force: true });
-mkdirSync(previewsDir, { recursive: true });
-for (const c of candidates) {
-  const file = join(previewsDir, `${c.slug}.svg`);
-  writeFileSync(file, compose(c, "default", 100));
-  const out = spawnSync(
-    "rsvg-convert",
-    ["-w", "1024", "-h", "1024", "-o", join(previewsDir, `${c.slug}.png`), file],
-    { encoding: "utf8" },
-  );
-  if (out.status !== 0) throw new Error(`rsvg-convert failed for ${c.slug}: ${out.stderr}`);
-}
+replaceDir(join(root, "previews"), (out) => {
+  for (const c of candidates) {
+    const file = join(out, `${c.slug}.svg`);
+    writeFileSync(file, compose(c, "default", 100));
+    run("rsvg-convert", ["-w", "1024", "-h", "1024", "-o", join(out, `${c.slug}.png`), file]);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Comparison page
@@ -700,10 +745,7 @@ function conceptThumb(name: string): string {
   if (!thumbsDir) return `concepts/${name}`;
   mkdirSync(thumbsDir, { recursive: true });
   const out = join(thumbsDir, `${name}.jpg`);
-  const r = spawnSync("magick", [src, "-resize", "320x320", "-quality", "82", out], {
-    encoding: "utf8",
-  });
-  if (r.status !== 0) throw new Error(`magick failed for ${name}: ${r.stderr}`);
+  run("magick", [src, "-resize", "320x320", "-quality", "82", out]);
   return `data:image/jpeg;base64,${readFileSync(out).toString("base64")}`;
 }
 
@@ -742,22 +784,25 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hukube app icon candidates</title>
 <style>
-  :root { color-scheme: light dark; }
+  :root { color-scheme: light dark; --muted-text: var(--muted-foreground, #5C5F66); }
+  @media (prefers-color-scheme: dark) {
+    :root { --muted-text: var(--muted-foreground, #A3A6AE); }
+  }
   body { margin: 0; font: 14px/1.45 var(--font-sans, system-ui, sans-serif); }
   h2 { font-size: 15px; margin: 28px 0 4px; }
-  p { margin: 0 0 12px; color: var(--muted-foreground, #666); }
+  p { margin: 0 0 12px; color: var(--muted-text); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
   figure { margin: 0; }
   figure img, figure .icon { width: 100%; height: auto; display: block; }
   figcaption { margin-top: 6px; font-size: 13px; }
   figcaption b { display: block; }
-  figcaption span { color: var(--muted-foreground, #666); }
+  figcaption span { color: var(--muted-text); }
   .large figure .icon { background: #E9EBF0; border-radius: var(--radius, 10px); }
   .concepts figure img { border-radius: var(--radius, 10px); }
   .scroll { overflow-x: auto; }
   table { border-collapse: separate; border-spacing: 0 6px; }
   th { text-align: left; font-weight: 600; padding-right: 12px; white-space: nowrap; }
-  thead th { font-weight: 500; color: var(--muted-foreground, #666); font-size: 12px; }
+  thead th { font-weight: 500; color: var(--muted-text); font-size: 12px; }
   td { padding: 10px 12px; border-radius: 8px; white-space: nowrap; }
   td .icon { vertical-align: middle; margin-right: 12px; }
   td.light { background: #F2F2F5; }
@@ -806,10 +851,6 @@ ${concepts.map((n) => `<figure><img src="${conceptThumb(n)}" alt="Concept ${n}">
 const sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${[...symbols.values()].join("")}</svg>`;
 const pageOut = process.env.PAGE_OUT ?? join(root, "index.html");
 writeFileSync(pageOut, html.replace("__SPRITE__", sprite));
-// Keep the generated READMEs and page in the repository's format.
-const oxfmt = join(root, "../../node_modules/.bin/oxfmt");
-const fmt = spawnSync(oxfmt, [candidatesDir, pageOut], { encoding: "utf8" });
-if (fmt.status !== 0)
-  throw new Error(`oxfmt failed; run mise run setup first: ${fmt.error ?? fmt.stderr}`);
+run(oxfmt, [pageOut]);
 
 console.log(`wrote ${candidates.length} candidates and ${pageOut}`);

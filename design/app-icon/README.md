@@ -12,10 +12,12 @@ web app yet.
   README lists the background gradient and the per-layer opacities to set in
   Icon Composer.
 - `icons/hukube-<name>.icon`: Icon Composer documents for the chosen
-  candidates: Stack, and Kube as the alternative. `build.ts` writes a
-  document only when it is missing, so edits made in Icon Composer survive a
-  rebuild. Delete a document to regenerate it from its candidate. oxfmt
-  ignores `.icon` bundles, because Icon Composer writes its own JSON style.
+  candidates: Stack, and Kube as the alternative. `build.ts` refreshes their
+  layer SVGs from the candidates on every run, but writes `icon.json`, which
+  holds the Icon Composer settings, only for a new document. Edits made in
+  Icon Composer therefore survive a rebuild. Delete a document to regenerate
+  it entirely. oxfmt ignores `.icon` bundles, because Icon Composer writes its
+  own JSON style.
 - `concepts/`: image-generation studies from Codex, used as inspiration only.
 - `previews/`: each candidate composed under a rough mask, as SVG and 1024px
   PNG.
@@ -23,6 +25,11 @@ web app yet.
   sizes, in each appearance, beside the Codex concepts.
 - `build.ts`: generates all of the above except `concepts/`. The candidates
   are defined in code, so change them there and rebuild.
+
+The build needs `rsvg-convert` (`brew install librsvg`) and the repository's
+JavaScript dependencies (`mise run setup`). It checks for both before changing
+anything, and replaces each generated folder only once its new contents are
+complete.
 
 ```sh
 mise exec -- bun design/app-icon/build.ts

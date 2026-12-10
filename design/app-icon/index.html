@@ -7,6 +7,12 @@
     <style>
       :root {
         color-scheme: light dark;
+        --muted-text: var(--muted-foreground, #5c5f66);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --muted-text: var(--muted-foreground, #a3a6ae);
+        }
       }
       body {
         margin: 0;
@@ -18,7 +24,7 @@
       }
       p {
         margin: 0 0 12px;
-        color: var(--muted-foreground, #666);
+        color: var(--muted-text);
       }
       .grid {
         display: grid;
@@ -42,7 +48,7 @@
         display: block;
       }
       figcaption span {
-        color: var(--muted-foreground, #666);
+        color: var(--muted-text);
       }
       .large figure .icon {
         background: #e9ebf0;
@@ -66,7 +72,7 @@
       }
       thead th {
         font-weight: 500;
-        color: var(--muted-foreground, #666);
+        color: var(--muted-text);
         font-size: 12px;
       }
       td {
