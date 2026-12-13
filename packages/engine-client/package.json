@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "anser": "2.3.5"
+    "anser": "2.3.6"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.3"
   },
   "peerDependencies": {
     "react": "^19.3.1"
